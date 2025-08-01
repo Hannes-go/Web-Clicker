@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web-Clicker</title>
+  <style>
+   .resetButton {
+  background-color: #f44336;
+  color: white;
+}
+
+.resetButton:hover {
+  background-color: #d32f2f;
+}
+
+
+
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #7b1fa2, #2196f3);
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .container {
+      background-color: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      width: 90%;
+      max-width: 400px;
+      transition: transform 0.3s;
+    }
+
+    .container:hover {
+      transform: scale(1.01);
+    }
+
+    h1 {
+      color: #00796b;
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+
+    button {
+      padding: 12px 20px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      cursor: pointer;
+      width: 100%;
+      transition: background-color 0.3s, transform 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    #punktButton {
+      background-color: #43a047;
+      color: white;
+    }
+
+    #punktButton:hover {
+      background-color: #388e3c;
+    }
+
+    .kaufenButton {
+      background-color: #1e88e5;
+      color: white;
+    }
+
+    .kaufenButton:hover {
+      background-color: #1565c0;
+    }
+
+    .anzeige {
+      font-size: 18px;
+      margin-top: 15px;
+      color: #333;
+    }
+
+    .fortschritt-wrapper {
+      width: 100%;
+      background-color: #eee;
+      border-radius: 20px;
+      margin-top: 15px;
+      height: 20px;
+      overflow: hidden;
+      box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .fortschritt-balken {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(to right, #7b1fa2, #2196f3);
+      border-radius: 20px 0 0 20px;
+      transition: width 0.3s ease;
+    }
+
+    @media (max-width: 500px) {
+      h1 {
+        font-size: 20px;
+      }
+
+      button {
+        font-size: 14px;
+        padding: 10px;
+      }
+
+      .anzeige {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Web-Clicker</h1>
+
+    <button id="punktButton">+1 Punkt</button>
+    <button id="kaufenButton" class="kaufenButton">+1 Auto-Klicker (50 Punkte)</button>
+    <button id="kaufen5Button" class="kaufenButton">+5 Auto-Klicker (200 Punkte)</button>
+    <button id="kaufen10Button" class="kaufenButton">+10 Auto-Klicker (450 Punkte)</button>
+    <button id="resetButton" class="resetButton">🔄 Spiel zurücksetzen</button>
+
+    <div class="anzeige" id="punkteAnzeige">Punkte: 0</div>
+    <div class="anzeige" id="autoKlickerAnzeige">Auto-Klicker: 0</div>
+
+    <div class="anzeige">Fortschritt zum Ziel (5.000.000 Punkte):</div>
+    <div class="fortschritt-wrapper">
+      <div class="fortschritt-balken" id="balken"></div>
+    </div>
+  </div>
+
+  <script>
+    let punkte = Number(localStorage.getItem("punkte")) || 0;
+    let autoKlickerAnzahl = Number(localStorage.getItem("autoKlicker")) || 0;
+
+    const punktAnzeige = document.getElementById("punkteAnzeige");
+    const autoKlickerAnzeige = document.getElementById("autoKlickerAnzeige");
+    const punktButton = document.getElementById("punktButton");
+    const kaufenButton = document.getElementById("kaufenButton");
+    const kaufen5Button = document.getElementById("kaufen5Button");
+    const kaufen10Button = document.getElementById("kaufen10Button");
+    const balken = document.getElementById("balken");
+
+    punktButton.addEventListener("click", function () {
+      punkte++;
+      updateAnzeige();
+      speichern();
+    });
+
+    kaufenButton.addEventListener("click", function () {
+      if (punkte >= 50) {
+        punkte -= 50;
+        autoKlickerAnzahl += 1;
+        updateAnzeige();
+        speichern();
+      }
+    });
+
+    kaufen5Button.addEventListener("click", function () {
+      if (punkte >= 200) {
+        punkte -= 200;
+        autoKlickerAnzahl += 5;
+        updateAnzeige();
+        speichern();
+      }
+    });
+
+    kaufen10Button.addEventListener("click", function () {
+      if (punkte >= 450) {
+        punkte -= 450;
+        autoKlickerAnzahl += 10;
+        updateAnzeige();
+        speichern();
+      }
+    });
+
+const resetButton = document.getElementById("resetButton");
+
+resetButton.addEventListener("click", function () {
+  if (confirm("Willst du das Spiel wirklich zurücksetzen? Alle Daten gehen verloren!")) {
+    punkte = 0;
+    autoKlickerAnzahl = 0;
+    localStorage.clear();
+    updateAnzeige();
+  }
+});
+
+
+
+
+    setInterval(function () {
+      punkte += autoKlickerAnzahl;
+      updateAnzeige();
+      speichern();
+    }, 1000);
+
+    function updateFortschritt() {
+      let maxPunkte = 5000000;
+      let prozent = Math.min((punkte / maxPunkte) * 100, 100);
+      balken.style.width = prozent + "%";
+    }
+
+    function updateAnzeige() {
+      punktAnzeige.textContent = "Punkte: " + punkte;
+      autoKlickerAnzeige.textContent = "Auto-Klicker: " + autoKlickerAnzahl;
+      updateFortschritt();
+    }
+
+    function speichern() {
+      localStorage.setItem("punkte", punkte);
+      localStorage.setItem("autoKlicker", autoKlickerAnzahl);
+    }
+
+    updateAnzeige();
+  </script>
+
+</body>
+</html>
